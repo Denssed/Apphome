@@ -1,65 +1,84 @@
-import Image from "next/image";
+import Link from 'next/link'
+
+const APPS = [
+  {
+    id: 'nutritrack',
+    title: 'Nutri', subtitle: 'Track',
+    description: 'Registra comidas con IA, controla macronutrientes, micronutrientes y el costo de tu alimentación.',
+    tag: 'Nutrición · IA',
+    accent: '#2d5a27', accentBg: '#e8f0e6',
+    href: '/nutritrack',
+  },
+  {
+    id: 'gastotrack',
+    title: 'Gasto', subtitle: 'Track',
+    description: 'Registra gastos por voz o texto. La IA extrae monto, categoría y negocio automáticamente.',
+    tag: 'Finanzas · IA',
+    accent: '#8b4513', accentBg: '#f5ede6',
+    href: '/gastotrack',
+  },
+]
 
 export default function Home() {
+  const now = new Date()
+  const dateStr = now.toLocaleDateString('es-ES', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-[#f5f0e8] px-6 py-10 max-w-2xl mx-auto">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <h1 className="font-serif font-black text-4xl text-[#1a1510] tracking-tight leading-none">
+            App<span className="font-serif font-light italic text-[#2d5a27]">home</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+          <p className="font-mono text-[11px] text-[#7a7060] uppercase tracking-widest mt-1">{dateStr}</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+        <span className="bg-[#e3ddd1] border border-[#c8c0b0] rounded-full px-3 py-1 font-mono text-[11px] text-[#7a7060] mt-1">
+          {APPS.length} apps
+        </span>
+      </div>
+
+      {/* Divider */}
+      <div className="h-0.5 bg-[#1a1510] mb-6" />
+
+      {/* Tagline */}
+      <p className="font-serif font-light text-3xl text-[#1a1510] leading-tight mb-8 tracking-tight">
+        Tu colección de{' '}
+        <span className="font-serif font-black">mini-aplicaciones</span>
+      </p>
+
+      {/* Cards */}
+      <div className="flex flex-col gap-4">
+        {APPS.map(app => (
+          <Link key={app.id} href={app.href} className="group block">
+            <div className="bg-[#ede8de] border-2 border-[#1a1510] rounded overflow-hidden hover:shadow-md transition-shadow">
+              <div className="h-1" style={{ background: app.accent }} />
+              <div className="p-5">
+                <span
+                  className="inline-block rounded text-[10px] font-mono font-medium uppercase tracking-widest px-2 py-1 mb-3"
+                  style={{ background: app.accentBg, color: app.accent }}
+                >
+                  {app.tag}
+                </span>
+                <h2 className="font-serif font-black text-4xl tracking-tight leading-none mb-2" style={{ color: '#1a1510' }}>
+                  {app.title}
+                  <span className="font-serif font-light italic" style={{ color: app.accent }}>
+                    {app.subtitle}
+                  </span>
+                </h2>
+                <p className="font-mono text-sm text-[#7a7060] leading-relaxed mb-4">{app.description}</p>
+                <div className="border-t border-[#c8c0b0] pt-3">
+                  <span className="font-mono text-xs uppercase tracking-widest font-medium" style={{ color: app.accent }}>
+                    Abrir →
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </main>
+  )
 }
