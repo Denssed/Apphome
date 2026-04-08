@@ -1,28 +1,36 @@
 import { ExpenseCategory } from '@/lib/storage'
 
-const COLORS: Record<ExpenseCategory, { bg: string; text: string }> = {
-  Comida:          { bg: '#e8f0e6', text: '#2d5a27' },
-  Transporte:      { bg: '#e8eef8', text: '#2c4a8c' },
-  Entretenimiento: { bg: '#f5e8ee', text: '#7a1f3d' },
-  Salud:           { bg: '#e8f5ee', text: '#27ae60' },
-  Hogar:           { bg: '#f5ede6', text: '#8b4513' },
-  Ropa:            { bg: '#f5f0e0', text: '#6b4a00' },
-  Educación:       { bg: '#e8f2f0', text: '#2d6b5a' },
-  Servicios:       { bg: '#e3ddd1', text: '#7a7060' },
-  Otros:           { bg: '#e3ddd1', text: '#7a7060' },
+export const CAT_COLORS: Record<ExpenseCategory, { bg: string; text: string; dot: string }> = {
+  Comida:          { bg: '#DCFCE7', text: '#15803D', dot: '#16a34a' },
+  Transporte:      { bg: '#DBEAFE', text: '#1D4ED8', dot: '#2563eb' },
+  Entretenimiento: { bg: '#EDE9FE', text: '#6D28D9', dot: '#7c3aed' },
+  Salud:           { bg: '#D1FAE5', text: '#065F46', dot: '#059669' },
+  Hogar:           { bg: '#FFEDD5', text: '#C2410C', dot: '#ea580c' },
+  Ropa:            { bg: '#FCE7F3', text: '#BE185D', dot: '#db2777' },
+  Educación:       { bg: '#CFFAFE', text: '#0E7490', dot: '#0891b2' },
+  Servicios:       { bg: '#F1F5F9', text: '#475569', dot: '#64748b' },
+  Otros:           { bg: '#F3F4F6', text: '#374151', dot: '#9ca3af' },
 }
 
 export default function CategoryBadge({
-  category, size = 'md'
+  category,
+  size = 'md',
 }: {
-  category: ExpenseCategory; size?: 'sm' | 'md'
+  category: ExpenseCategory
+  size?: 'sm' | 'md'
 }) {
-  const c = COLORS[category] ?? COLORS['Otros']
+  const c = CAT_COLORS[category] ?? CAT_COLORS['Otros']
   return (
     <span
-      className={`inline-block rounded font-mono uppercase tracking-widest font-medium ${size === 'sm' ? 'text-[9px] px-1.5 py-0.5' : 'text-[10px] px-2 py-1'}`}
+      className={`inline-flex items-center gap-1 rounded-full font-medium ${
+        size === 'sm' ? 'text-[10px] px-2 py-0.5' : 'text-xs px-2.5 py-1'
+      }`}
       style={{ background: c.bg, color: c.text }}
     >
+      <span
+        className="rounded-full shrink-0"
+        style={{ background: c.dot, width: size === 'sm' ? 5 : 6, height: size === 'sm' ? 5 : 6 }}
+      />
       {category}
     </span>
   )

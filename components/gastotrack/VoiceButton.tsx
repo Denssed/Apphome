@@ -1,23 +1,29 @@
 'use client'
 
-export default function VoiceButton({ listening, supported, onPress }: {
-  listening: boolean; supported: boolean; onPress: () => void
+export default function VoiceButton({
+  listening,
+  supported,
+  onPress,
+}: {
+  listening: boolean
+  supported: boolean
+  onPress: () => void
 }) {
   if (!supported) return (
-    <p className="font-mono text-xs text-[#7a7060] italic">Voz no disponible en este navegador</p>
+    <p className="text-xs text-[#575c60] italic">Voz no disponible en este navegador</p>
   )
 
   return (
     <button
       onClick={onPress}
       disabled={listening}
-      className={`flex items-center gap-2 border-2 rounded px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
+      className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
         listening
-          ? 'border-[#c0392b] bg-red-50 text-[#c0392b]'
-          : 'border-[#8b4513] bg-[#f5ede6] text-[#8b4513] hover:bg-[#8b4513] hover:text-white'
+          ? 'bg-red-50 text-red-500 ring-2 ring-red-200'
+          : 'bg-[#F3F7FB] text-[#4555a8] hover:bg-[#e3e9ee]'
       }`}
     >
-      <span>{listening ? '●' : '🎤'}</span>
+      <span className="text-base">{listening ? '●' : '🎤'}</span>
       {listening ? 'Escuchando...' : 'Hablar'}
     </button>
   )

@@ -1,31 +1,34 @@
-import TabBar from '@/components/TabBar'
-
-const TABS = [
-  { label: 'Resumen', href: '/gastotrack', icon: '$' },
-  { label: 'Registrar', href: '/gastotrack/log', icon: '+' },
-  { label: 'Historial', href: '/gastotrack/history', icon: '◈' },
-  { label: 'Ajustes', href: '/gastotrack/settings', icon: '◎' },
-]
+import Link from 'next/link'
+import GastoTabBar from '@/components/gastotrack/GastoTabBar'
 
 export default function GastoTrackLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#f5f0e8] pb-20">
+    <div className="min-h-screen bg-[#F3F7FB] pb-24">
       {/* Header */}
-      <header className="bg-[#f5f0e8] border-b-2 border-[#1a1510] px-6 py-4 flex items-center justify-between">
-        <a href="/" className="font-mono text-xs text-[#7a7060] uppercase tracking-widest hover:text-[#1a1510]">
+      <header className="bg-white px-5 py-4 flex items-center justify-between shadow-sm">
+        <Link
+          href="/"
+          className="text-xs font-medium text-[#575c60] hover:text-[#2a2f32] transition-colors flex items-center gap-1"
+        >
           ← Inicio
-        </a>
-        <h1 className="font-serif font-black text-xl text-[#1a1510] tracking-tight">
-          Gasto<span className="font-serif font-light italic text-[#8b4513]">Track</span>
-        </h1>
+        </Link>
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-bold"
+            style={{ background: 'linear-gradient(135deg, #4555a8, #c9cfff)' }}>
+            G
+          </div>
+          <h1 className="text-base font-bold text-[#2a2f32]">
+            Gasto<span className="text-[#4555a8]">Track</span>
+          </h1>
+        </div>
         <div className="w-12" />
       </header>
 
-      <main className="max-w-2xl mx-auto px-6 py-6">
+      <main className="max-w-2xl mx-auto px-4 py-5">
         {children}
       </main>
 
-      <TabBar tabs={TABS} accentColor="#8b4513" />
+      <GastoTabBar />
     </div>
   )
 }

@@ -1,19 +1,20 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import {
   loadAllExpenses, loadExpenseSettings, deleteExpenseEntry,
   ExpenseSettings, DEFAULT_EXPENSE_SETTINGS, Expense, ExpenseCategory, todayKey,
 } from '@/lib/storage'
 import ExpenseCard from '@/components/gastotrack/ExpenseCard'
-import CategoryBadge from '@/components/gastotrack/CategoryBadge'
+import CategoryBadge, { CAT_COLORS } from '@/components/gastotrack/CategoryBadge'
+import DonutChart, { DonutSegment } from '@/components/gastotrack/DonutChart'
 
 const CATS: ExpenseCategory[] = ['Comida','Transporte','Entretenimiento','Salud','Hogar','Ropa','Educación','Servicios','Otros']
 
 export default function GastoOverview() {
   const [today, setToday] = useState<Expense[]>([])
   const [monthTotal, setMonthTotal] = useState(0)
-  const [todayTotal, setTodayTotal] = useState(0)
   const [settings, setSettings] = useState<ExpenseSettings>(DEFAULT_EXPENSE_SETTINGS)
   const [byCat, setByCat] = useState<Record<string, number>>({})
 
@@ -23,15 +24,17 @@ export default function GastoOverview() {
     setSettings(cfg)
     const entries = all[todayKey()] ?? []
     setToday([...entries].reverse())
-    setTodayTotal(entries.reduce((s, e) => s + e.amount, 0))
 
     const now = new Date()
-    const prefix = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`
+    const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     let mTotal = 0
     const catMap: Record<string, number> = {}
     for (const [k, exps] of Object.entries(all)) {
       if (!k.startsWith(prefix)) continue
-      for (const e of exps) { mTotal += e.amount; catMap[e.category] = (catMap[e.category]??0) + e.amount }
+      for (const e of exps) {
+        mTotal += e.amount
+        catMap[e.category] = (catMap[e.category] ?? 0) + e.amount
+      }
     }
     setMonthTotal(mTotal)
     setByCat(catMap)
@@ -44,64 +47,106 @@ export default function GastoOverview() {
     deleteExpenseEntry(id); load()
   }
 
-  const sym = ['USD','MXN'].includes(settings.currency) ? '$' : settings.currency + ' '
-  const pct = Math.min((monthTotal / settings.monthlyBudget) * 100, 100)
-  const remaining = settings.monthlyBudget - monthTotal
+  const sym = ['USD', 'MXN'].includes(settings.currency) ? '$' : settings.currency + ' '
+
+  const segments: DonutSegment[] = CATS
+    .filter(c => byCat[c])
+    .map(c => ({
+      category: c,
+      value: byCat[c],
+      color: CAT_COLORS[c]?.dot ?? '#9ca3af',
+    }))
 
   return (
-    <div>
-      {/* Month card */}
-      <div className="bg-[#ede8de] border-2 border-[#1a1510] rounded p-5 mb-3">
-        <p className="font-mono text-[10px] text-[#7a7060] uppercase tracking-widest mb-1">Gasto del mes</p>
-        <p className="font-mono text-sm text-[#7a7060] mb-1">
-          <span className="font-serif font-black text-5xl text-[#8b4513] tracking-tighter leading-none">
-            {sym}{monthTotal.toFixed(2)}
-          </span>
-        </p>
-        <div className="h-1.5 bg-[#e3ddd1] rounded overflow-hidden mb-2">
-          <div className="h-full rounded transition-all" style={{ width: `${pct}%`, background: pct >= 90 ? '#c0392b' : '#8b4513' }} />
-        </div>
-        <div className="flex justify-between">
-          <span className="font-mono text-[10px] text-[#7a7060]">Presupuesto: {sym}{settings.monthlyBudget}</span>
-          <span className={`font-mono text-[10px] font-medium ${remaining < 0 ? 'text-[#c0392b]' : 'text-[#2d5a27]'}`}>
-            {remaining < 0 ? `Excedido ${sym}${Math.abs(remaining).toFixed(2)}` : `Restante ${sym}${remaining.toFixed(2)}`}
-          </span>
-        </div>
-      </div>
+    <div className="space-y-4">
+      {/* Donut chart card */}
+      <div className="bg-white rounded-2xl p-5 shadow-sm">
+        <h2 className="text-sm font-semibold text-[#575c60] mb-4">Gastos del mes</h2>
 
-      {/* Today card */}
-      <div className="bg-[#f5ede6] border border-[#8b4513] rounded p-4 mb-5 flex items-center justify-between">
-        <div>
-          <p className="font-mono text-[10px] text-[#c4692a] uppercase tracking-widest">Hoy</p>
-          <p className="font-serif font-semibold text-2xl text-[#8b4513] tracking-tight">{sym}{todayTotal.toFixed(2)}</p>
-        </div>
-        <p className="font-mono text-xs text-[#c4692a]">{today.length} gasto{today.length !== 1 ? 's' : ''}</p>
-      </div>
+        {monthTotal > 0 ? (
+          <>
+            <div className="flex justify-center mb-5">
+              <DonutChart
+                segments={segments}
+                total={monthTotal}
+                label={`${sym}${monthTotal.toFixed(0)}`}
+              />
+            </div>
 
-      {/* By category */}
-      {Object.keys(byCat).length > 0 && (
-        <div className="mb-6">
-          <p className="font-mono text-[10px] text-[#7a7060] uppercase tracking-widest mb-3">Por categoría</p>
-          <div className="space-y-2">
-            {CATS.filter(c => byCat[c]).map(cat => (
-              <div key={cat} className="flex items-center gap-2">
-                <CategoryBadge category={cat} size="sm" />
-                <div className="flex-1 h-1 bg-[#e3ddd1] rounded overflow-hidden">
-                  <div className="h-full bg-[#8b4513] rounded" style={{ width: `${Math.min((byCat[cat]/monthTotal)*100,100)}%` }} />
+            {/* Legend */}
+            <div className="grid grid-cols-2 gap-2">
+              {segments.map(seg => {
+                const pct = ((seg.value / monthTotal) * 100).toFixed(0)
+                return (
+                  <div key={seg.category} className="flex items-center gap-2">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ background: seg.color }}
+                    />
+                    <span className="text-xs text-[#575c60] flex-1 truncate">{seg.category}</span>
+                    <span className="text-xs font-semibold text-[#2a2f32]">{pct}%</span>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Budget bar */}
+            {settings.monthlyBudget > 0 && (
+              <div className="mt-4 pt-4 border-t border-[#F3F7FB]">
+                <div className="flex justify-between text-xs text-[#575c60] mb-1.5">
+                  <span>Presupuesto: {sym}{settings.monthlyBudget}</span>
+                  <span className={monthTotal > settings.monthlyBudget ? 'text-red-500 font-medium' : 'text-green-600 font-medium'}>
+                    {monthTotal > settings.monthlyBudget
+                      ? `Excedido ${sym}${(monthTotal - settings.monthlyBudget).toFixed(0)}`
+                      : `Restante ${sym}${(settings.monthlyBudget - monthTotal).toFixed(0)}`}
+                  </span>
                 </div>
-                <span className="font-mono text-[10px] text-[#1a1510] font-medium w-14 text-right">{sym}{byCat[cat].toFixed(0)}</span>
+                <div className="h-1.5 bg-[#F3F7FB] rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${Math.min((monthTotal / settings.monthlyBudget) * 100, 100)}%`,
+                      background: monthTotal > settings.monthlyBudget ? '#ef4444' : 'linear-gradient(90deg, #4555a8, #c9cfff)',
+                    }}
+                  />
+                </div>
               </div>
-            ))}
+            )}
+          </>
+        ) : (
+          <div className="flex flex-col items-center py-8 text-center">
+            <span className="text-4xl mb-3">💸</span>
+            <p className="text-sm text-[#575c60]">Sin gastos este mes</p>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Today list */}
-      <p className="font-serif font-semibold text-lg text-[#1a1510] tracking-tight mb-3">Gastos de hoy</p>
-      {today.length === 0
-        ? <p className="font-mono text-sm text-[#7a7060] italic">Sin gastos registrados hoy.</p>
-        : today.map(e => <ExpenseCard key={e.id} expense={e} onDelete={handleDelete} />)
-      }
+      {/* Today's expenses */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-bold text-[#2a2f32]">Gastos de hoy</h2>
+          {today.length > 0 && (
+            <span className="text-xs text-[#575c60]">{today.length} gasto{today.length !== 1 ? 's' : ''}</span>
+          )}
+        </div>
+
+        {today.length === 0 ? (
+          <div className="bg-white rounded-2xl p-6 text-center shadow-sm">
+            <p className="text-sm text-[#575c60]">Sin gastos registrados hoy.</p>
+          </div>
+        ) : (
+          today.map(e => <ExpenseCard key={e.id} expense={e} onDelete={handleDelete} />)
+        )}
+      </div>
+
+      {/* FAB */}
+      <Link
+        href="/gastotrack/log"
+        className="fixed bottom-20 right-4 flex items-center gap-2 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-lg transition-opacity hover:opacity-90"
+        style={{ background: 'linear-gradient(135deg, #4555a8, #6b7fd4)' }}
+      >
+        + Registrar gasto
+      </Link>
     </div>
   )
 }

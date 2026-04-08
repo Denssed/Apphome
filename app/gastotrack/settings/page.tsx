@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { loadExpenseSettings, saveExpenseSettings, clearTodayExpenses, clearAllExpenses, DEFAULT_EXPENSE_SETTINGS } from '@/lib/storage'
+import { loadExpenseSettings, saveExpenseSettings, clearTodayExpenses, clearAllExpenses } from '@/lib/storage'
 
 export default function ExpenseSettings() {
-  const [settings, setSettings] = useState(DEFAULT_EXPENSE_SETTINGS)
+  const [settings, setSettings] = useState({ monthlyBudget: 0, currency: 'USD' })
   const [saved, setSaved] = useState(false)
 
   useEffect(() => { setSettings(loadExpenseSettings()) }, [])
@@ -16,55 +16,77 @@ export default function ExpenseSettings() {
 
   return (
     <div className="max-w-xl space-y-4">
-      <h2 className="font-serif font-semibold text-2xl text-[#1a1510] tracking-tight mb-5">Ajustes</h2>
+      <h2 className="text-xl font-bold text-[#2a2f32]">Ajustes</h2>
 
-      {/* Prefs */}
-      <div className="bg-[#ede8de] border border-[#c8c0b0] rounded p-5">
-        <h3 className="font-serif font-semibold text-lg text-[#1a1510] mb-4">Preferencias</h3>
-        <label className="block font-mono text-[10px] text-[#7a7060] uppercase tracking-widest mb-1">Presupuesto mensual</label>
-        <input
-          type="number"
-          value={settings.monthlyBudget}
-          onChange={e => setSettings(s => ({ ...s, monthlyBudget: parseFloat(e.target.value) || 0 }))}
-          className="w-full bg-[#f5f0e8] border border-[#c8c0b0] rounded p-2.5 font-mono text-sm text-[#1a1510] mb-4 focus:outline-none focus:border-[#8b4513]"
-        />
-        <label className="block font-mono text-[10px] text-[#7a7060] uppercase tracking-widest mb-2">Moneda</label>
-        <div className="flex gap-2 mb-5">
-          {['USD','MXN','EUR'].map(c => (
-            <button
-              key={c}
-              onClick={() => setSettings(s => ({ ...s, currency: c }))}
-              className={`font-mono text-xs uppercase tracking-widest px-4 py-2 rounded border transition-colors ${settings.currency === c ? 'bg-[#1a1510] border-[#1a1510] text-[#f5f0e8]' : 'bg-[#f5f0e8] border-[#c8c0b0] text-[#7a7060] hover:border-[#1a1510]'}`}
-            >
-              {c}
-            </button>
-          ))}
+      {/* Preferences */}
+      <div className="bg-white rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-[#2a2f32]">Preferencias</h3>
+
+        <div>
+          <label className="block text-xs font-semibold text-[#575c60] uppercase tracking-wide mb-2">
+            Presupuesto mensual
+          </label>
+          <input
+            type="number"
+            value={settings.monthlyBudget}
+            onChange={e => setSettings(s => ({ ...s, monthlyBudget: parseFloat(e.target.value) || 0 }))}
+            className="w-full bg-[#F3F7FB] rounded-xl px-4 py-3 text-sm text-[#2a2f32] focus:outline-none focus:ring-2 focus:ring-[#4555a8]/30 transition-all"
+          />
         </div>
-        <button onClick={handleSave} className="w-full bg-[#1a1510] text-[#f5f0e8] font-mono text-sm uppercase tracking-widest py-3 rounded hover:opacity-80 transition-opacity">
-          {saved ? '✓ Guardado' : 'Guardar'}
+
+        <div>
+          <label className="block text-xs font-semibold text-[#575c60] uppercase tracking-wide mb-2">
+            Moneda
+          </label>
+          <div className="flex gap-2">
+            {['USD', 'MXN', 'EUR'].map(c => (
+              <button
+                key={c}
+                onClick={() => setSettings(s => ({ ...s, currency: c }))}
+                className="text-sm font-medium px-5 py-2 rounded-full transition-all"
+                style={settings.currency === c
+                  ? { background: 'linear-gradient(135deg, #4555a8, #6b7fd4)', color: '#fff' }
+                  : { background: '#F3F7FB', color: '#575c60' }}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          onClick={handleSave}
+          className="w-full text-white text-sm font-semibold py-3 rounded-full transition-opacity"
+          style={{ background: 'linear-gradient(135deg, #4555a8, #6b7fd4)' }}
+        >
+          {saved ? '✓ Guardado' : 'Guardar cambios'}
         </button>
       </div>
 
-      {/* Groq info */}
-      <div className="bg-[#ede8de] border border-[#c8c0b0] rounded p-5">
-        <h3 className="font-serif font-semibold text-lg text-[#1a1510] mb-3">IA — Groq</h3>
-        <p className="font-mono text-xs text-[#7a7060] leading-relaxed mb-2">
-          El análisis usa Groq con <span className="font-medium text-[#1a1510]">llama-3.3-70b-versatile</span>. Gratis para uso personal (14,400 req/día).
+      {/* AI info */}
+      <div className="bg-white rounded-2xl p-5 shadow-sm space-y-2">
+        <h3 className="text-sm font-semibold text-[#2a2f32]">IA — Groq</h3>
+        <p className="text-xs text-[#575c60] leading-relaxed">
+          El análisis usa Groq con <span className="font-medium text-[#2a2f32]">llama-3.3-70b-versatile</span>. Gratis para uso personal (14,400 req/día).
         </p>
-        <p className="font-mono text-xs text-[#7a7060] leading-relaxed">
+        <p className="text-xs text-[#575c60] leading-relaxed">
           Tus gastos solo se guardan en este navegador. Solo el texto del input se envía a Groq.
         </p>
       </div>
 
-      {/* Danger */}
-      <div className="bg-[#ede8de] border border-[#c0392b] rounded p-5">
-        <h3 className="font-serif font-semibold text-lg text-[#c0392b] mb-4">Zona de peligro</h3>
-        <button onClick={() => { if (confirm('¿Borrar gastos de hoy?')) { clearTodayExpenses(); alert('Gastos de hoy eliminados.') } }}
-          className="w-full border border-[#c0392b] text-[#c0392b] font-mono text-xs uppercase tracking-widest py-2.5 rounded hover:bg-[#c0392b] hover:text-white transition-colors mb-3">
+      {/* Danger zone */}
+      <div className="bg-white rounded-2xl p-5 shadow-sm space-y-3 border border-red-100">
+        <h3 className="text-sm font-semibold text-red-500">Zona de peligro</h3>
+        <button
+          onClick={() => { if (confirm('¿Borrar gastos de hoy?')) { clearTodayExpenses(); alert('Gastos de hoy eliminados.') } }}
+          className="w-full border border-red-200 text-red-500 text-xs font-medium py-2.5 rounded-full hover:bg-red-50 transition-colors"
+        >
           Borrar gastos de hoy
         </button>
-        <button onClick={() => { if (confirm('¿Borrar TODOS los gastos? No se puede deshacer.')) { clearAllExpenses(); alert('Todo eliminado.') } }}
-          className="w-full bg-[#c0392b] text-white font-mono text-xs uppercase tracking-widest py-2.5 rounded hover:opacity-80 transition-opacity">
+        <button
+          onClick={() => { if (confirm('¿Borrar TODOS los gastos? No se puede deshacer.')) { clearAllExpenses(); alert('Todo eliminado.') } }}
+          className="w-full bg-red-500 text-white text-xs font-medium py-2.5 rounded-full hover:opacity-80 transition-opacity"
+        >
           Borrar todos los gastos
         </button>
       </div>
